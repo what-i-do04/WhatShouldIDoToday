@@ -11,7 +11,7 @@
      PC는 워터마크 이미지를 저장한 뒤 인스타그램을 열어요.
    ========================================================= */
 window.OS_CONFIG = window.OS_CONFIG || {
-  kakaoKey: '' // 카카오 디벨로퍼스 → 내 애플리케이션 → 앱 키 → JavaScript 키. 플랫폼 > Web에 사이트 도메인 등록 필요
+  kakaoKey: 'b255904239c7a3b09aa6cf40e3f4e8ef' // 카카오 디벨로퍼스 → 앱 → 플랫폼 키 → JavaScript 키 (웹사이트용 공개 키). JavaScript SDK 도메인과 제품 링크 관리 > 웹 도메인에 사이트 주소 등록 필요
 };
 window.OS_SHARE = (function () {
   var MAX = 1600; // 공유 이미지 긴 변(px)
@@ -126,6 +126,7 @@ window.OS_SHARE = (function () {
         try { my.file = new File([b], fileName(w, Q.user(w.artistId)), { type: 'image/png' }); } catch (e) {}
         var p = $('#shPrev'); p.innerHTML = ''; c.setAttribute('role', 'img'); c.setAttribute('aria-label', w.title + ' 워터마크 미리보기'); p.appendChild(c);
         $('#shDown').disabled = false;
+        if (OS_CONFIG.kakaoKey) prepKakao(my);
       });
     }).catch(function () {
       if (state !== my) return;
@@ -183,17 +184,25 @@ window.OS_SHARE = (function () {
       document.head.appendChild(sc);
     }));
   }
-  function kakao(my, t) {
-    kakaoSdk().then(function (K) {
+  /* 공유 창이 열리면 미리 카카오 SDK를 불러오고 워터마크 이미지를 카카오 서버에 올려 둬요
+     (누르는 순간 바로 보내야 PC 팝업 차단을 피할 수 있어요). 올린 이미지는 카카오 서버에 최대 100일 보관돼요. */
+  function prepKakao(my) {
+    my.kakaoImg = kakaoSdk().then(function (K) {
       if (!K.isInitialized()) K.init(OS_CONFIG.kakaoKey);
-      var up = my.file ? K.Share.uploadImage({ file: [my.file] }).then(function (r) { return r.infos.original.url; }).catch(function () { return ''; }) : Promise.resolve('');
-      return up.then(function (img) { var lk = { mobileWebUrl: t.url, webUrl: t.url };
-        K.Share.sendDefault(img
-          ? { objectType: 'feed', content: { title: t.title, description: 'Beyond the Ordinary.', imageUrl: img, link: lk }, buttons: [{ title: '작품 보기', link: lk }] }
-          : { objectType: 'text', text: t.text, link: lk, buttonTitle: '작품 보기' });
-      });
-    }).catch(function () { copyText(t.url, '카카오톡을 불러오지 못해서 링크를 복사했어요. 대화창에 붙여넣어 주세요.'); });
+      return my.file ? K.Share.uploadImage({ file: [my.file] }).then(function (r) { return my.kakaoUrl = r.infos.original.url; }) : '';
+    }).catch(function () { return ''; });
   }
+  function kakaoSend(K, my, t) { var lk = { mobileWebUrl: t.url, webUrl: t.url };
+    K.Share.sendDefault(my.kakaoUrl
+      ? { objectType: 'feed', content: { title: t.title, description: 'Beyond the Ordinary.', imageUrl: my.kakaoUrl, link: lk }, buttons: [{ title: '작품 보기', link: lk }] }
+      : { objectType: 'text', text: t.text, link: lk, buttonTitle: '작품 보기' }); }
+  function kakao(my, t) {
+    var fail = function () { copyText(t.url, '카카오톡을 불러오지 못해서 링크를 복사했어요. 대화창에 붙여넣어 주세요.'); };
+    if (window.Kakao && Kakao.isInitialized && Kakao.isInitialized() && (my.kakaoUrl || my.failed)) { try { return kakaoSend(Kakao, my, t); } catch (e) { return fail(); } }
+    toast('카카오톡을 준비하고 있어요…');
+    (my.kakaoImg || (prepKakao(my), my.kakaoImg)).then(function () { return kakaoSdk(); }).then(function (K) { if (!K.isInitialized()) K.init(OS_CONFIG.kakaoKey); kakaoSend(K, my, t); }).catch(fail);
+  }
+
 
   function save(my) { var a = document.createElement('a'); a.href = my.url; a.download = my.file ? my.file.name : 'OTHER-SPACE.png'; document.body.appendChild(a); a.click(); a.remove(); }
   function download() { if (!state || !state.url) return; save(state); toast('워터마크가 들어간 이미지를 저장했어요.'); }

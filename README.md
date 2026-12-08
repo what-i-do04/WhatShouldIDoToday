@@ -29,6 +29,7 @@
 | `js/components.js` | 공통 컴포넌트 (Header, Footer, ArtworkCard, SaveButton 등) |
 | `js/pages.js` | 페이지별 화면 |
 | `js/share.js` | 작품 공유: 워터마크(OTHER SPACE 로고 + 작품명·작가 이름)를 캔버스로 합성한 이미지 공유·저장, 링크 복사 |
+| `js/bgm.js` | 배경음악: 브라우저가 직접 만드는 잔잔한 음악(느린 화음 + 맑은 음 + 울림). 입장하기를 누르면 시작, 상단 음표 버튼으로 켜고 끔. `OS_BGM_URL`에 mp3 주소를 넣으면 그 파일을 반복 재생 |
 | `js/main.js` | 주소(라우팅)와 클릭·입력 처리, 상단 뒤로/앞으로 버튼 |
 | `js/intro.js` | 첫 화면 인트로: 검은 화면에 흰 글씨 OTHER SPACE가 크게 나타났다 사라지고, 입장하기 버튼 (탭마다 처음 한 번, 푸터에서 다시 보기) |
 

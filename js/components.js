@@ -22,6 +22,7 @@ var IC = {
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>',
   expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5v7h14v-7"/></svg>',
+  music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
   filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>'
 };
 
@@ -59,7 +60,7 @@ function Header() {
   return '<div class="wrap"><div class="hstart">' + Logo({ slogan: false }) +
     '<div class="histnav" role="group" aria-label="페이지 이동"><button class="tool" data-act="hist-back" aria-label="뒤로 가기" title="뒤로 가기" disabled>' + IC.prev + '</button><button class="tool" data-act="hist-fwd" aria-label="앞으로 가기" title="앞으로 가기" disabled>' + IC.next + '</button></div></div>' +
     '<nav class="nav" aria-label="주요 메뉴">' + NAV.map(function (n) { return '<a href="' + n.to + '" data-nav="' + n.to + '">' + n.t + '</a>'; }).join('') + '</nav>' +
-    '<div class="tools"><button class="tool" data-act="search" aria-label="검색 열기">' + IC.search + '</button>' + Account() +
+    '<div class="tools"><button class="tool bgmbtn' + (window.OS_BGM && OS_BGM.playing() ? ' on' : '') + '" data-act="bgm" aria-pressed="' + !!(window.OS_BGM && OS_BGM.playing()) + '" aria-label="' + (window.OS_BGM && OS_BGM.playing() ? '배경음악 끄기' : '배경음악 켜기') + '" title="배경음악">' + IC.music + '<span class="bgmeq" aria-hidden="true"><i></i><i></i><i></i></span></button><button class="tool" data-act="search" aria-label="검색 열기">' + IC.search + '</button>' + Account() +
     '<button class="tool burger" data-act="menu" aria-label="메뉴 열기" aria-expanded="false">' + IC.menu + '</button></div></div>'; }
 function Menu() { var u = OS.me();
   return '<div class="menu-top">' + Logo({ slogan: false }) + '<button class="tool" data-act="menu-close" aria-label="메뉴 닫기">' + IC.close + '</button></div>' +

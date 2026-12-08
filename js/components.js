@@ -21,6 +21,7 @@ var IC = {
   next: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>',
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>',
   expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5v7h14v-7"/></svg>',
   filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>'
 };
 
@@ -100,6 +101,8 @@ function soundOf(key) { var k = key.split(':'), x = k[0] === 'w' ? Q.work(k[1]) 
 /* ── 작품 카드 ── */
 function SaveButton(w, variant) { var on = OS.A.isSaved(w.id);
   return '<button class="savebtn ' + (variant || '') + (on ? ' on' : '') + '" data-act="save" data-id="' + w.id + '" aria-pressed="' + on + '" aria-label="' + esc(w.title) + (on ? ' 저장 취소' : ' 저장') + '">' + IC.save + (variant === 'full' ? '<span>' + (on ? '저장됨' : '저장') + '</span>' : '') + '</button>'; }
+function ShareButton(w) { if (w.status !== 'published') return '';
+  return '<button class="savebtn full sharebtn" data-act="share" data-id="' + w.id + '" aria-haspopup="dialog">' + IC.share + '<span>공유</span></button>'; }
 function ArtworkCard(w, o) { o = o || {}; var u = Q.user(w.artistId), ratio = o.ratio || w.ratio, wh = ratioWH(ratio);
   return '<article class="acard' + (o.cls ? ' ' + o.cls : '') + '"><a class="aimg" href="' + Q.workHref(w) + '" tabindex="-1" aria-hidden="true">' + Img(Q.imageOf(w), { w: wh.w, h: wh.h, ratio: ratio, alt: '' }) + '</a>' +
     (o.save === false ? '' : SaveButton(w)) + (o.status && w.status !== 'published' ? '<span class="stbadge">' + { draft: '초안', archived: '보관됨' }[w.status] + '</span>' : '') +

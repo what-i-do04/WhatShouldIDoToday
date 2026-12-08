@@ -106,7 +106,7 @@ function doSearch(q) { var r = searchAll(q);
 /* ── 확인 창 ── */
 var lastFocus = null;
 function openModal(o) { lastFocus = document.activeElement; $('#modal').innerHTML = Modal(o); $('#modal').hidden = false; lock(true); var b = $('#modal .mbtns .btn'); if (b) b.focus(); }
-function closeModal() { var m = $('#modal'); if (!m || m.hidden) return; m.hidden = true; m.innerHTML = ''; lock(false); if (lastFocus) lastFocus.focus(); }
+function closeModal() { var m = $('#modal'); if (!m || m.hidden) return; OS_SHARE.close(); m.hidden = true; m.innerHTML = ''; lock(false); if (lastFocus) lastFocus.focus(); }
 
 /* ── 몰입형 뷰어 ── */
 var vw = { list: [], i: 0 };
@@ -171,6 +171,8 @@ document.addEventListener('click', function (e) {
     case 'switch-ask': openModal({ title: '창작자 회원으로 전환할까요?', ok: { act: 'switch-do', label: '전환하기' }, body: '<p>지금 계정 그대로 창작자 기능이 켜져요.</p><ul class="keep"><li>이메일, 닉네임 유지</li><li>저장한 작품, 팔로우 목록, 댓글 활동 유지</li><li>작품 업로드·수정·삭제·보관 기능 활성화</li></ul><p class="muted small">창작자 회원에서 다시 감상 회원으로 돌아가는 기능은 이번 기획에 포함되지 않아요.</p>' }); break;
     case 'switch-do': if (OS.A.switchToCreator()) { closeModal(); chrome(); location.hash = '#/mypage/settings?switched=1'; } break;
     case 'modal-close': closeModal(); break;
+    case 'share': OS_SHARE.open(id); break;
+    case 'share-sns': OS_SHARE.sns(b.dataset.to); break; case 'share-download': OS_SHARE.download(); break; case 'share-link': OS_SHARE.copy(); break;
     case 'set-featured': var u = Q.user(id); if (OS.A.adminSetFeatured(id, !u.isFeaturedArtist)) { rerender(); toast(u.nickname + (u.isFeaturedArtist ? '님을 전시 작가로 지정했어요.' : '님의 전시 작가 배지를 해제했어요.')); } break;
     case 'report': var rp = Q.db().reports.filter(function (x) { return x.id === id; })[0], how = b.dataset.do;
       if (how === 'hidden') { if (rp.target === 'comment') OS.A.deleteComment(rp.targetId); else OS.A.adminSetWorkStatus(rp.targetId, 'archived'); }

@@ -891,3 +891,18 @@ html.intro-on,html.intro-on body{overflow:hidden}
 .hsoon-end{margin-top:clamp(40px,5vw,72px);display:flex;justify-content:center}
 @media (max-width:860px){.hsoon-g{grid-template-columns:1fr}}
 .hsoon-end .btn{width:auto;padding:0 36px;font-weight:500;letter-spacing:.04em}
+
+/* ── 작품 공유 (v0.4.0) ── */
+.sharebtn svg{width:18px;height:18px}
+.shbox{max-width:560px;max-height:calc(100vh - 32px);overflow-y:auto}
+.shhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shx{width:40px;height:40px;font-size:26px;line-height:1;color:inherit;margin-right:-10px}
+.shprev{margin:16px 0 12px;background:#111;min-height:180px;display:grid;place-items:center;padding:0}
+.shprev canvas{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
+.shprev .muted{color:var(--grey);padding:24px}
+.shnote{color:#55554f;margin-bottom:18px}
+.shbtns{display:grid;gap:8px}
+.shbtns .btn{height:48px}
+.shbtns .btn[disabled]{opacity:.4;cursor:default}
+.shbtns .btn[hidden]{display:none}
+.mbox .btn.ghost{border-color:var(--obsidian);color:var(--obsidian)}

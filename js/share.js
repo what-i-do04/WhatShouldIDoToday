@@ -3,9 +3,16 @@
    - 작품 상세(전시 작품, 오픈 갤러리 작품)의 "공유" 버튼에서 열려요.
    - 공유·저장되는 이미지에는 캔버스에서 OTHER SPACE 워터마크와
      작가 이름을 합성해요. 원본 이미지는 바뀌지 않아요.
-   - 이미지 공유: Web Share API(파일 공유)를 지원하는 기기(주로 모바일)에서만.
-     지원하지 않으면 이미지 저장 + 링크 복사로 대신해요.
+   - 카카오톡 · X · 인스타그램 버튼 (아래 SNS 설명), 그 아래 워터마크 이미지 저장 · 링크 복사.
+   - 카카오톡: OS_CONFIG.kakaoKey(카카오 JavaScript 키)를 넣으면 카카오 SDK로 워터마크 이미지가 들어간
+     카드를 바로 보내요. 키가 없으면 휴대폰은 공유 시트(카카오톡 선택), PC는 링크를 복사해 붙여넣게 안내해요.
+   - X: 휴대폰은 공유 시트로 워터마크 이미지째, PC는 X 글쓰기 창을 작품 링크와 함께 열어요.
+   - 인스타그램: 웹에서 바로 올리는 공식 방법이 없어서, 휴대폰은 공유 시트로 이미지를 넘기고
+     PC는 워터마크 이미지를 저장한 뒤 인스타그램을 열어요.
    ========================================================= */
+window.OS_CONFIG = window.OS_CONFIG || {
+  kakaoKey: '' // 카카오 디벨로퍼스 → 내 애플리케이션 → 앱 키 → JavaScript 키. 플랫폼 > Web에 사이트 도메인 등록 필요
+};
 window.OS_SHARE = (function () {
   var MAX = 1600; // 공유 이미지 긴 변(px)
   var state = null; // { w, canvas, blob, file, url }
@@ -80,6 +87,12 @@ window.OS_SHARE = (function () {
 
   function canShareFile(f) { try { return !!(f && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
 
+  var ICON = {
+    kakao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7S17 4 12 4z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3.5h3l-6.6 7.5 7.7 9.5h-6l-4.7-6-5.4 6h-3l7-8L2.4 3.5h6.1l4.3 5.5zm-1 15.3h1.7L7.3 5.1H5.5z"/></svg>',
+    insta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>'
+  };
+
   function body(w) {
     var u = Q.user(w.artistId);
     return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="mbox shbox">' +
@@ -88,7 +101,11 @@ window.OS_SHARE = (function () {
       '<div class="shprev" id="shPrev"><span class="muted small">워터마크를 넣는 중…</span></div>' +
       '<p class="small shnote">공유하거나 저장하는 이미지에는 <b>OTHER SPACE</b> 워터마크와 작가 이름이 함께 들어가요. 사이트에 걸린 원본 작품은 그대로예요.</p>' +
       '<div class="shbtns">' +
-        '<button class="btn pri" data-act="share-native" id="shNative" disabled>이미지 공유하기</button>' +
+        '<div class="shsns" role="group" aria-label="SNS로 공유">' +
+          '<button class="shsn" data-act="share-sns" data-to="kakao">' + ICON.kakao + '<span>카카오톡</span></button>' +
+          '<button class="shsn" data-act="share-sns" data-to="x">' + ICON.x + '<span>X</span></button>' +
+          '<button class="shsn" data-act="share-sns" data-to="insta">' + ICON.insta + '<span>인스타그램</span></button>' +
+        '</div>' +
         '<button class="btn ghost" data-act="share-download" id="shDown" disabled>워터마크 이미지 저장</button>' +
         '<button class="btn ghost" data-act="share-link">링크 복사</button>' +
       '</div></div></div>';
@@ -99,7 +116,6 @@ window.OS_SHARE = (function () {
     lastFocus = document.activeElement;
     var m = $('#modal'); m.innerHTML = body(w); m.hidden = false; lock(true);
     var my = state = { w: w };
-    var nb = $('#shNative'); if (!navigator.share) nb.hidden = true;
     $('#modal [data-act="share-link"]').focus();
     Promise.all([loadImage(w), fontsReady()]).then(function (r) {
       if (state !== my) return;
@@ -110,39 +126,85 @@ window.OS_SHARE = (function () {
         try { my.file = new File([b], fileName(w, Q.user(w.artistId)), { type: 'image/png' }); } catch (e) {}
         var p = $('#shPrev'); p.innerHTML = ''; c.setAttribute('role', 'img'); c.setAttribute('aria-label', w.title + ' 워터마크 미리보기'); p.appendChild(c);
         $('#shDown').disabled = false;
-        if (navigator.share) { nb.disabled = false; if (!canShareFile(my.file)) nb.textContent = '링크로 공유하기'; }
       });
     }).catch(function () {
       if (state !== my) return;
+      my.failed = true;
       $('#shPrev').innerHTML = '<span class="muted small">이 이미지에는 워터마크를 넣을 수 없어서 링크만 공유할 수 있어요.</span>';
-      if (navigator.share) { nb.disabled = false; nb.textContent = '링크로 공유하기'; }
     });
   }
 
   function close() { if (state && state.url) URL.revokeObjectURL(state.url); state = null; }
 
-  function native() {
-    if (!state) return; var w = state.w, u = Q.user(w.artistId),
-      data = { title: w.title + ' — ' + (u ? u.nickname : '') + ' | OTHER SPACE', text: '“' + w.title + '” · ' + (u ? u.nickname : '') + ' — OTHER SPACE에서 감상해 보세요.', url: link(w) };
-    if (canShareFile(state.file)) data.files = [state.file];
-    navigator.share(data).then(function () { toast(data.files ? '워터마크가 들어간 이미지를 공유했어요.' : '링크를 공유했어요.'); })
-      .catch(function (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요. 링크 복사를 이용해 주세요.'); });
+  function texts(w) { var u = Q.user(w.artistId), n = u ? u.nickname : '';
+    return { title: w.title + ' — ' + n + ' | OTHER SPACE', text: '“' + w.title + '” · ' + n + ' — OTHER SPACE에서 감상해 보세요.', url: link(w) }; }
+  function openUrl(u) { var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  /* 워터마크 이미지가 아직 만들어지는 중이면 잠깐 기다려요 */
+  function ready() { var my = state; return new Promise(function (ok) { (function wait(n) { if (!my || my !== state || my.file || my.failed || n > 40) return ok(my); setTimeout(function () { wait(n + 1); }, 100); })(0); }); }
+  /* 휴대폰 공유 시트로 워터마크 이미지 넘기기 (지원하면 true) */
+  function sheet(my, withText, hint) {
+    if (!my || !canShareFile(my.file)) return false;
+    var t = texts(my.w), data = { files: [my.file] }; if (withText) { data.title = t.title; data.text = t.text + ' ' + t.url; }
+    toast(hint);
+    navigator.share(data).catch(function (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요. 이미지 저장이나 링크 복사를 이용해 주세요.'); });
+    return true;
   }
 
-  function download() {
-    if (!state || !state.url) return;
-    var a = document.createElement('a'); a.href = state.url; a.download = state.file ? state.file.name : 'OTHER-SPACE.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('워터마크가 들어간 이미지를 저장했어요.');
+  function sns(to) {
+    if (!state) return;
+    /* 공유 시트는 누른 직후에 불러야 해서, 이미지가 준비돼 있으면 바로 실행 */
+    if (state.file || state.failed) run(state); else ready().then(run);
+    function run(my) { if (!my || my !== state) return; var t = texts(my.w);
+      if (to === 'kakao') {
+        if (OS_CONFIG.kakaoKey) return kakao(my, t);
+        if (sheet(my, true, '공유할 앱에서 카카오톡을 골라 주세요.')) return;
+        return copyText(t.url, '링크를 복사했어요. 카카오톡 대화창에 붙여넣어 주세요.');
+      }
+      if (to === 'x') {
+        if (sheet(my, true, '공유할 앱에서 X를 골라 주세요.')) return;
+        return openUrl('https://x.com/intent/tweet?text=' + encodeURIComponent(t.text) + '&url=' + encodeURIComponent(t.url));
+      }
+      if (to === 'insta') {
+        if (sheet(my, false, '공유할 앱에서 인스타그램을 골라 주세요.')) return;
+        if (my.url) { save(my); toast('워터마크 이미지를 저장했어요. 인스타그램에서 새 게시물로 올려 주세요.'); }
+        else toast('인스타그램은 이미지로만 올릴 수 있어서, 이 작품은 링크 복사를 이용해 주세요.');
+        openUrl('https://www.instagram.com/');
+      }
+    }
   }
 
-  function copy() {
-    if (!state) return; var t = link(state.w);
-    var done = function () { toast('작품 링크를 복사했어요.'); };
+  /* 카카오톡 SDK: 키가 있을 때만 불러와요 */
+  var kakaoLoading = null;
+  function kakaoSdk() {
+    if (window.Kakao && Kakao.Share) return Promise.resolve(Kakao);
+    return kakaoLoading || (kakaoLoading = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'; sc.crossOrigin = 'anonymous';
+      sc.onload = function () { window.Kakao ? ok(Kakao) : no(new Error('kakao')); }; sc.onerror = function () { kakaoLoading = null; no(new Error('kakao')); };
+      document.head.appendChild(sc);
+    }));
+  }
+  function kakao(my, t) {
+    kakaoSdk().then(function (K) {
+      if (!K.isInitialized()) K.init(OS_CONFIG.kakaoKey);
+      var up = my.file ? K.Share.uploadImage({ file: [my.file] }).then(function (r) { return r.infos.original.url; }).catch(function () { return ''; }) : Promise.resolve('');
+      return up.then(function (img) { var lk = { mobileWebUrl: t.url, webUrl: t.url };
+        K.Share.sendDefault(img
+          ? { objectType: 'feed', content: { title: t.title, description: 'Beyond the Ordinary.', imageUrl: img, link: lk }, buttons: [{ title: '작품 보기', link: lk }] }
+          : { objectType: 'text', text: t.text, link: lk, buttonTitle: '작품 보기' });
+      });
+    }).catch(function () { copyText(t.url, '카카오톡을 불러오지 못해서 링크를 복사했어요. 대화창에 붙여넣어 주세요.'); });
+  }
+
+  function save(my) { var a = document.createElement('a'); a.href = my.url; a.download = my.file ? my.file.name : 'OTHER-SPACE.png'; document.body.appendChild(a); a.click(); a.remove(); }
+  function download() { if (!state || !state.url) return; save(state); toast('워터마크가 들어간 이미지를 저장했어요.'); }
+
+  function copy() { if (state) copyText(link(state.w), '작품 링크를 복사했어요.'); }
+  function copyText(t, msg) {
+    var done = function () { toast(msg); };
     var legacy = function () { var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); ok ? done() : toast('복사하지 못했어요. 주소창의 링크를 이용해 주세요.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, legacy); else legacy();
   }
 
-  return { open: open, close: close, native: native, download: download, copy: copy, compose: compose, loadImage: loadImage };
+  return { open: open, close: close, sns: sns, download: download, copy: copy, compose: compose, loadImage: loadImage };
 })();

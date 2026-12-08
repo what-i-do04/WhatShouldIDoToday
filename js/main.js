@@ -172,7 +172,7 @@ document.addEventListener('click', function (e) {
     case 'switch-do': if (OS.A.switchToCreator()) { closeModal(); chrome(); location.hash = '#/mypage/settings?switched=1'; } break;
     case 'modal-close': closeModal(); break;
     case 'share': OS_SHARE.open(id); break;
-    case 'share-native': OS_SHARE.native(); break; case 'share-download': OS_SHARE.download(); break; case 'share-link': OS_SHARE.copy(); break;
+    case 'share-sns': OS_SHARE.sns(b.dataset.to); break; case 'share-download': OS_SHARE.download(); break; case 'share-link': OS_SHARE.copy(); break;
     case 'set-featured': var u = Q.user(id); if (OS.A.adminSetFeatured(id, !u.isFeaturedArtist)) { rerender(); toast(u.nickname + (u.isFeaturedArtist ? '님을 전시 작가로 지정했어요.' : '님의 전시 작가 배지를 해제했어요.')); } break;
     case 'report': var rp = Q.db().reports.filter(function (x) { return x.id === id; })[0], how = b.dataset.do;
       if (how === 'hidden') { if (rp.target === 'comment') OS.A.deleteComment(rp.targetId); else OS.A.adminSetWorkStatus(rp.targetId, 'archived'); }

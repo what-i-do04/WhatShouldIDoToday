@@ -897,6 +897,10 @@ html.intro-on,html.intro-on body{overflow:hidden}
 .shprev .muted{color:var(--grey);padding:24px}
 .shnote{color:#55554f;margin-bottom:18px}
 .shbtns{display:grid;gap:8px}
+.shsns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.shsn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:12px 4px;background:var(--obsidian);color:var(--paper);font-size:13px;font-weight:600;transition:background .2s}
+.shsn:hover{background:#2a2a2a}.shsn:focus-visible{outline:2px solid var(--obsidian);outline-offset:2px}
+.shsn svg{width:26px;height:26px}
 .shbtns .btn{height:48px}
 .shbtns .btn[disabled]{opacity:.4;cursor:default}
 .shbtns .btn[hidden]{display:none}

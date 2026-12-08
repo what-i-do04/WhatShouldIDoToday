@@ -28,6 +28,7 @@ window.OS_INTRO = (function () {
 
   function enter() {
     try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    if (window.OS_BGM) OS_BGM.start(); /* 입장하면서 배경음악 시작 */
     if (!el) return; var x = el; el = null; timers.forEach(clearTimeout);
     x.classList.add('out'); document.documentElement.classList.remove('intro-on');
     setTimeout(function () { x.remove(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); }, reduce ? 50 : 1100);
